@@ -10,7 +10,7 @@ Signing is opt-in and requires both -SigningThumbprint and -TimestampUrl.
 [CmdletBinding()]
 param(
     [ValidateNotNullOrEmpty()][string]$TeamUrl='https://203.0.113.10:8443',
-    [ValidatePattern('\A(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,4})\z')][string]$Version='2.1.0',
+    [ValidatePattern('\A(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,4})\z')][string]$Version='2.1.1',
     [switch]$PrepareOnly,
     [string]$SigningThumbprint,
     [string]$TimestampUrl
@@ -314,7 +314,7 @@ function Read-TableRows([string]$Table) {
 }
 function Test-ClientLifecycle {
     $rules = @(Read-TableRows Upgrade)
-    foreach ($existing in @([version]'0.0.0',[version]'1.0.0',[version]'1.1.0',[version]'2.0.0',[version]'2.0.1',[version]'2.0.2',$number,[version]'255.255.65535')) {
+    foreach ($existing in @([version]'0.0.0',[version]'1.0.0',[version]'1.1.0',[version]'2.0.0',[version]'2.0.1',[version]'2.0.2',[version]'2.1.0',$number,[version]'255.255.65535')) {
         $selected = @($rules | Where-Object {
             $flags = [int]$_.Attributes
             (!$_.VersionMin -or $existing -gt [version]$_.VersionMin -or

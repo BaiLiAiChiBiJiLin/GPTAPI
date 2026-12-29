@@ -4,6 +4,8 @@ mod commands;
 mod files;
 pub(super) mod git;
 mod shell;
+#[cfg(feature = "team-desktop")]
+pub(super) mod sources;
 
 #[cfg(test)]
 mod tests;

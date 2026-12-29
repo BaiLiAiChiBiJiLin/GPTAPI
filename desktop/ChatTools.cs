@@ -192,7 +192,11 @@ partial class Shell : Window {
         if(selectingWorkspace)throw new InvalidOperationException("请先完成项目选择。");
         ct.ThrowIfCancellationRequested();
         var scope=workspaceTask;
-        if(kind=="choose"||NeedsDirectory(kind)&&workspaceRoot=="")await PickRoot(ct);
+        if(kind=="choose")await PickRoot(ct);
+        else if(NeedsDirectory(kind)&&workspaceRoot==""){
+            await ResolveProjectFolder(ct);
+            scope=workspaceTask;
+        }
         if(scope!=workspaceTask)throw new OperationCanceledException();
         ct.ThrowIfCancellationRequested();
         if(kind=="choose")return "已选择 "+WorkspaceName+(WorkspaceGit?" · 已识别 Git 仓库。":"。");

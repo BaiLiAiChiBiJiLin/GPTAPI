@@ -9,7 +9,7 @@ isolated output folder via -BuildId. No mode writes anything under release/.
 [CmdletBinding()]
 param(
     [ValidateNotNullOrEmpty()][string]$TeamUrl='https://203.0.113.10:8443',
-    [ValidatePattern('\A(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,4})\z')][string]$Version='2.1.0',
+    [ValidatePattern('\A(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,4})\z')][string]$Version='2.1.1',
     [switch]$PrepareOnly,
     [switch]$UiOnly,
     [switch]$TestUI,

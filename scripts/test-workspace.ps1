@@ -1,7 +1,7 @@
 # Windows PowerShell has the same .NET Framework as the native WPF program.
 # The optional test entry builds a visual tree in memory and renders it to PNG.
 [CmdletBinding()]
-param([string]$Version='2.1.0')
+param([string]$Version='2.1.1')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 if ($PSVersionTable.PSEdition -ne 'Desktop') {

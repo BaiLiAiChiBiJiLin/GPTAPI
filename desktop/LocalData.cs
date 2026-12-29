@@ -21,6 +21,7 @@ public class Line {
 public class Library {
     public List<Chat> Chats=new List<Chat>();
     public List<string> Projects=new List<string>();
+    public List<ProjectSource> Sources=new List<ProjectSource>();
     public Dictionary<string,string> Agents=new Dictionary<string,string>();
     public string Model,Effort,Active,Voice;
 }
@@ -76,10 +77,14 @@ partial class Shell : Window {
         try{SavePrivate("chats",history);}
         catch{frozen=true;Warn("本机历史未能写入。请检查可用空间，退出前请导出备份。");}
     }
+    // Directory bookmarks and absolute paths belong only to the protected Windows profile.
+    string BackupJson(){
+        return Json(new{format="gpt-api-native-v2",library=new{history.Chats,history.Projects,history.Agents,history.Model,history.Effort,history.Active,history.Voice}});
+    }
     void ExportBackup(){
         var dlg=new SaveFileDialog{FileName="GPT-API-"+DateTime.Now.ToString("yyyyMMdd")+".json",Filter="JSON 备份|*.json"};
         if(dlg.ShowDialog(TopWindow())==true&&Confirm("将以未加密 JSON 导出当前账号的会话、图片和智能体。请妥善保存。"))
-            File.WriteAllText(dlg.FileName,Json(new{format="gpt-api-native-v2",library=history}),Utf8);
+            File.WriteAllText(dlg.FileName,BackupJson(),Utf8);
     }
     void RestoreNative(){
         var dlg=new OpenFileDialog{Filter="桌面版 JSON 备份|*.json"};

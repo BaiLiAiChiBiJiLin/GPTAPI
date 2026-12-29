@@ -46,6 +46,126 @@ fn remember(session: &mut Session, action: &Step) {
     session.commit(grant);
 }
 
+#[cfg(feature = "team-desktop")]
+#[test]
+fn source_steps_require_files_and_do_not_accept_raw_paths() {
+    use sha2::Digest;
+    let prepare = |step: Value| {
+        let mut request = wire();
+        request["proof"] = json!("0".repeat(64));
+        request["action"] = json!(step.to_string());
+        Actions::prepare(&request.to_string())
+    };
+    let pick = prepare(json!({"kind":"pick_source"})).unwrap();
+    let data = "a".repeat(112);
+    let bookmark = format!(
+        "{}{data}",
+        hex::encode(sha2::Sha256::digest(data.as_bytes()))
+    );
+    let activate = prepare(json!({"kind":"use_source","bookmark":bookmark})).unwrap();
+    assert_eq!(pick["operations"], json!(["files"]));
+    assert_eq!(activate["operations"], json!(["files"]));
+    assert_ne!(pick["action_hash"], activate["action_hash"]);
+    for invalid in [
+        json!({"kind":"pick_source","root":r"D:\src"}),
+        json!({"kind":"use_source","bookmark":r"D:\src"}),
+        json!({"kind":"use_source","bookmark":bookmark,"root":r"D:\src"}),
+        json!({"kind":"use_source","bookmark":"a".repeat(16385)}),
+    ] {
+        assert!(prepare(invalid).is_err());
+    }
+}
+
+#[cfg(feature = "team-desktop")]
+#[test]
+fn draft_selection_is_isolated_and_activation_checks_user_and_directory_identity() {
+    use crate::desktop_actions::project::sources::apply;
+    use std::{cell::Cell, fs};
+
+    let temp = tempfile::tempdir().unwrap();
+    let canonical = temp.path().canonicalize().unwrap();
+    let parent = PathBuf::from(canonical.to_str().unwrap().trim_start_matches(r"\\?\"));
+    let root = parent.join("测试项目");
+    fs::create_dir(&root).unwrap();
+    let mut state = session(Mode::Ask);
+    remember(&mut state, &read());
+    let check_untouched = |s: &Session| {
+        assert_eq!(s.directory(), Some(Path::new(r"X:\test")));
+        assert_eq!(s.prompt(&read()), Prompt::Approved);
+        assert_eq!(s.scope, "task");
+    };
+    let pick = Step::PickSource {};
+    let mut user = parse(wire());
+    assert!(apply(
+        &mut state,
+        HOME,
+        &user,
+        &pick,
+        || true,
+        || Err("取消".into())
+    )
+    .is_err());
+    check_untouched(&state);
+    let selected = apply(&mut state, HOME, &user, &pick, || true, || Ok(root.clone())).unwrap();
+    assert_eq!(selected["root"], json!(root));
+    check_untouched(&state);
+    let bookmark = selected["bookmark"].as_str().unwrap().to_owned();
+    let use_folder = |s: &mut Session, who: &Payload, team: &str, token: &str| {
+        let step = Step::UseSource {
+            bookmark: token.into(),
+        };
+        apply(
+            s,
+            team,
+            who,
+            &step,
+            || true,
+            || panic!("must not run picker"),
+        )
+    };
+    let mut corrupted = bookmark.clone();
+    corrupted.replace_range(20..21, if &bookmark[20..21] == "x" { "y" } else { "x" });
+    assert!(use_folder(&mut state, &user, HOME, &corrupted).is_err());
+    assert!(use_folder(&mut state, &user, "https://other.invalid/", &bookmark).is_err());
+    for key in ["instance", "user"] {
+        let mut changed = wire();
+        changed[key] = json!(TASK);
+        assert!(use_folder(&mut state, &parse(changed), HOME, &bookmark).is_err());
+    }
+    let alive = Cell::new(true);
+    assert!(apply(
+        &mut state,
+        HOME,
+        &user,
+        &Step::UseSource {
+            bookmark: bookmark.clone()
+        },
+        || alive.replace(false),
+        || panic!()
+    )
+    .is_err());
+    check_untouched(&state);
+
+    // Saved locations survive a restart and a revision change, never the old grants.
+    user.task = uuid::Uuid::new_v4().to_string();
+    user.revision = Some(8);
+    let result = use_folder(&mut state, &user, HOME, &bookmark).unwrap();
+    assert_eq!(result, json!({"root":root}));
+    assert_eq!(state.directory(), Some(root.as_path()));
+    assert_eq!(state.scope, user.identity(HOME));
+    assert_eq!(state.prompt(&read()), Prompt::Enable(Mode::Auto));
+    remember(&mut state, &read());
+    use_folder(&mut state, &user, HOME, &bookmark).unwrap();
+    assert_eq!(state.prompt(&read()), Prompt::Enable(Mode::Auto));
+    let mut fresh = Session::default();
+    use_folder(&mut fresh, &user, HOME, &bookmark).unwrap();
+    assert_eq!(fresh.directory(), Some(root.as_path()));
+    fs::rename(&root, parent.join("renamed")).unwrap();
+    assert!(use_folder(&mut fresh, &user, HOME, &bookmark).is_err());
+    fs::create_dir(&root).unwrap();
+    assert!(use_folder(&mut fresh, &user, HOME, &bookmark).is_err());
+}
+
 #[test]
 fn digest_agrees_with_the_bridge_and_legacy_steps_never_reuse_grants() {
     let payload = parse(wire());

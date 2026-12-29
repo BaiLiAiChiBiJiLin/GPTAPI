@@ -96,12 +96,15 @@ partial class Shell : Window {
             var arrow=Symbol(opened?"down":"right",12,muted);arrow.Margin=new Thickness(6,1,0,0);
             var b=Quiet(nameText,click,Row(Caption(nameText,12.5,muted,true),arrow));b.HorizontalContentAlignment=HorizontalAlignment.Left;return b;
         };
-        var projects=new DockPanel();DockIt(projects,Tiny("plus","管理项目分组",Projects,15),Dock.Right);
+        var projects=new DockPanel();DockIt(projects,Tiny("plus","创建项目",Projects,15),Dock.Right);
         projects.Children.Add(heading("项目",showProjects,()=>{showProjects=!showProjects;BuildWorkspace();}));catalog.Children.Add(projects);
         if(showProjects&&history.Projects.Count>0){
             foreach(string entry in history.Projects){
+                var row=new DockPanel();
+                Button more=null;more=Tiny("more","项目设置",()=>ProjectOptions(more,entry));
+                more.Opacity=.6;DockIt(row,more,Dock.Right);
                 var b=ItemButton("folder",entry,()=>JumpProject(project==entry?"":entry));
-                if(project==entry)b.Background=soft;b.ToolTip=entry;catalog.Children.Add(b);
+                if(project==entry)b.Background=soft;b.ToolTip=entry;row.Children.Add(b);catalog.Children.Add(row);
             }
         }
         var recent=new DockPanel{Margin=new Thickness(0,9,0,2)};
@@ -126,23 +129,10 @@ partial class Shell : Window {
             Btn("保存",()=>{if(title.Text.Trim()=="")return;if(c==activeChat&&target!=c.Project)ResetWorkspace();c.Project=target;c.Pinned=pin.IsChecked==true;c.Title=title.Text.Trim();if(c==activeChat)project=target;w.Close();SaveHistory();BuildWorkspace();},true)));
         w.Content=p;w.ShowDialog();
     }
-    void Projects(){
-        if(working!=null)return;
-        var w=PanelWindow("项目与文件夹",560,430);var p=new StackPanel{Margin=new Thickness(20)};var create=Box();
-        p.Children.Add(Txt("项目与文件夹",19,true));p.Children.Add(Note("项目用于整理本机对话。使用斜杠分隔子文件夹，例如 设计组/春季。文件夹分组不授予磁盘访问权限。"));
-        var ids=new[]{""}.Concat(history.Projects).ToArray();string selected=project;
-        p.Children.Add(Choice(ids.Select(v=>v==""?"全部对话":v).ToArray(),Math.Max(0,Array.IndexOf(ids,selected)),i=>selected=ids[i]));
-        p.Children.Add(Row(Btn("切换项目",()=>{project=selected;w.Close();NewThread();},true),Btn("移除分组",()=>{
-            if(selected!=""&&Confirm("只移除该分组，保留对话和磁盘文件。")){history.Projects.Remove(selected);foreach(var c in history.Chats.Where(x=>x.Project==selected))c.Project="";project="";w.Close();SaveHistory();NewThread();}
-        })));
-        p.Children.Add(Txt("新项目或文件夹名称"));p.Children.Add(create);
-        p.Children.Add(Btn("创建并进入",()=>{string name=create.Text.Trim();if(name==""||name.Length>90||history.Projects.Contains(name))throw new Exception("请输入未使用的名称，最多 90 字。");history.Projects.Add(name);project=name;w.Close();SaveHistory();NewThread();},true));
-        w.Content=p;w.ShowDialog();
-    }
     bool HasRight(string key){return !PersonalMode&&Strings(UserData,"operations").Contains(key);}
     void BuildWorkspace(){
         if(history==null||UserData==null)return;
-        CloseMenu();
+        CloseMenu();projectOverlay=null;
         var grid=new Grid{Background=bg};BuildRail(grid);
         var main=new DockPanel{Margin=new Thickness(18,5,18,16)};Grid.SetColumn(main,1);grid.Children.Add(main);
         bool empty=activeChat==null||activeChat.Items.Count==0;
@@ -161,12 +151,8 @@ partial class Shell : Window {
         var workspace=(WorkspaceName??"");
         var folderText=Caption("  "+(workspace!=""?workspace:project!=""?project:"选择项目"),12.5,workspace==""?muted:ink);
         folderText.MaxWidth=210;folderText.Margin=new Thickness(0,0,6,0);
-        Button folder=null;folder=Quiet("选择项目",()=>{
-            if(workspace==""){if(HasRight("files"))ChooseWorkspace();else Projects();return;}
-            var menu=MenuStack();MenuAction(menu,"folder","更换项目目录",ChooseWorkspace);
-            MenuAction(menu,"","断开项目目录",()=>{ResetWorkspace();BuildWorkspace();});Flyout(folder,menu);
-        },Row(Symbol("folder",15,muted),folderText,Symbol("down",11,muted)));
-        folder.ToolTip=HasRight("files")?"选择本次聊天可访问的文件夹":"选择本机对话分组";context.Children.Add(folder);
+        Button folder=null;folder=Quiet("选择项目",()=>ProjectMenu(folder),Row(Symbol("folder",15,muted),folderText,Symbol("down",11,muted)));
+        folder.ToolTip=workspace!=""?workspaceRoot:"选择项目或创建新项目";context.Children.Add(folder);
         if(WorkspaceGit&&HasRight("terminal")){
             var git=Quiet("审查当前仓库",()=>ShowTask("git"),Row(Symbol("git",15,muted),Caption(" Git",12.5,muted)));
             git.ToolTip="已识别 Git 仓库，点击查看变更";context.Children.Add(git);

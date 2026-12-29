@@ -20,6 +20,8 @@ partial class Shell : Window {
             case "clock":path="M21 12 A9 9 0 1 1 3 12 A9 9 0 1 1 21 12 M12 7 V12 L16 14";break;
             case "laptop":path="M4 16 V6 Q4 4 6 4 H18 Q20 4 20 6 V16 M2 17 H22 L21 20 H3 Z";break;
             case "folder":path="M3 9 V6 Q3 4 5 4 H10 L13 7 H19 Q21 7 21 9 V10 M3 10 H22 L20 19 Q20 20 18 20 H5 Q3 20 3 18 Z";break;
+            case "folder-add":path="M11 20 H5 Q3 20 3 18 V6 Q3 4 5 4 H10 L13 7 H19 Q21 7 21 9 V12 M3 10 H21 M17 14 V22 M13 18 H21";break;
+            case "close":path="M6 6 L18 18 M6 18 L18 6";break;
             case "search":path="M17 10.5 A6.8 6.8 0 1 1 3.4 10.5 A6.8 6.8 0 1 1 17 10.5 M15.5 15.5 L21 21";break;
             case "rail":path="M5 4 H19 Q21 4 21 6 V18 Q21 20 19 20 H5 Q3 20 3 18 V6 Q3 4 5 4 M9 4 V20";break;
             case "send":path="M12 20 V4 M5 11 L12 4 19 11";break;

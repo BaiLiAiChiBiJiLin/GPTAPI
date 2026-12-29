@@ -2,7 +2,7 @@
 
 [下载 Windows x64 最新正式版](https://github.com/BaiLiAiChiBiJiLin/GPTAPI/releases/latest) · [安装与校验](docs/MSI.md) · [桌面使用指南](docs/WINDOWS.md) · [团队部署](deploy/README.md)
 
-**Windows 2.1.0** 使用 WPF 原生界面和 Rust 引擎。Web 使用独立的 Vue 页面。Windows 10 / 11 x64 需要 .NET Framework 4.8。当前 MSI 未签名，下载后请核对同版 SHA-256。升级 1.x 前先导出本机聊天。按 Ctrl + Shift + U 可[检查更新](docs/NATIVE-UPDATE.md)。
+**Windows 2.1.1** 使用 WPF 原生界面和 Rust 引擎。Web 使用独立的 Vue 页面。Windows 10 / 11 x64 需要 .NET Framework 4.8。当前 MSI 未签名，下载后请核对同版 SHA-256。升级 1.x 前先导出本机聊天。按 Ctrl + Shift + U 可[检查更新](docs/NATIVE-UPDATE.md)。
 
 - **团队账号** 由管理员配置专属 Key，员工使用账号和密码登录。管理员与员工共用一个安装包。
 - **个人 API Key** 在桌面登录页输入普通项目 Key，客户端直接连接 OpenAI，费用归该项目。密钥仅用于本次登录。个人模式无法使用团队管理和电脑操作。
@@ -28,7 +28,7 @@
 
 ## 项目和扩展
 
-Windows 2.1 在侧栏「项目」中整理对话，通过「插件」管理智能体和 Skill。网页端在侧栏点「项目」旁的加号，或点文件夹图标从本机目录创建项目。可用子文件夹整理对话，按需选择文件附到草稿。在「插件与 Skill」导入或编写本地命令。详见[项目、文件与扩展](docs/PROJECTS.md)。
+Windows 2.1.1 在侧栏「项目」旁点「＋」，填写名称并按需添加本机源文件夹。一个项目可以包含多个目录，每次只操作一个目录。在项目的「…」菜单中编辑或移除项目。通过「插件」管理智能体和 Skill。网页端在侧栏点「项目」旁的加号，或点文件夹图标从本机目录创建项目。可用子文件夹整理对话，按需选择文件附到草稿。在「插件与 Skill」导入或编写本地命令。详见[项目、文件与扩展](docs/PROJECTS.md)。
 
 ## 团队使用
 
@@ -36,7 +36,7 @@ Windows 2.1 在侧栏「项目」中整理对话，通过「插件」管理智�
 
 在项目根目录运行 `./scripts/start-mock.ps1` 可启动[本机模拟工作台](http://127.0.0.1:19151/)。请使用测试账号，创建成员时点「生成模拟 Key」。模拟服务使用内存数据库和本机模拟上游，关闭后临时账号清空。此命令不会部署服务。
 
-员工使用团队网址或双击 `GPT-API-2.1.0-x64.msi` 安装。团队版固定连接同一台服务器，服务不可达时可以重试或退出。管理员和员工使用同一份安装包。详见 [MSI 安装与升级](docs/MSI.md)。
+员工使用团队网址或双击 `GPT-API-2.1.1-x64.msi` 安装。团队版固定连接同一台服务器，服务不可达时可以重试或退出。管理员和员工使用同一份安装包。详见 [MSI 安装与升级](docs/MSI.md)。
 
 ## 旧版 Windows 通用客户端（仅供维护）
 
@@ -106,7 +106,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
 | `.\scripts\check.ps1` | 类型检查、自动测试与构建检查 |
 | `.\scripts\build.ps1` | 构建 Windows 便携包，可加 `-TeamUrl https://chat.example.com` 预填团队地址 |
 | `.\scripts\build-native.ps1 -PrepareOnly` | 编译 Windows 2.1 原生界面与 Rust 引擎，输出到 `output/native-ui/`。 |
-| `.\scripts\build-msi.ps1 -TeamUrl https://chat.example.com -Version 2.1.1` | 替换成实际站点与递增版本号，生成团队版 MSI 与校验文件。加 `-PrepareOnly` 仅离线演练。 |
+| `.\scripts\build-msi.ps1 -TeamUrl https://chat.example.com -Version 2.1.2` | 替换成实际站点与递增版本号，生成团队版 MSI 与校验文件。加 `-PrepareOnly` 仅离线演练。 |
 | `.\scripts\build-linux.ps1` | 从 Windows 交叉编译并组装 Linux 部署包 |
 | `npm run dev --prefix client` | 已启动网关后，另开终端进行前端热更新 |
 

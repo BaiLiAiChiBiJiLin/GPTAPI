@@ -419,6 +419,20 @@ impl Directory {
         &self.path
     }
 
+    #[cfg(feature = "team-desktop")]
+    pub(super) fn directory_id(&self) -> Result<[u32; 3], String> {
+        let file = self.guards.last().ok_or(INVALID)?;
+        let mut info = BY_HANDLE_FILE_INFORMATION::default();
+        // SAFETY: The guard owns this directory handle throughout the call.
+        unsafe { GetFileInformationByHandle(HANDLE(file.as_raw_handle()), &mut info) }
+            .map_err(|_| UNAVAILABLE)?;
+        Ok([
+            info.dwVolumeSerialNumber,
+            info.nFileIndexHigh,
+            info.nFileIndexLow,
+        ])
+    }
+
     pub(super) fn manifest(&self, name: &str) -> Result<Vec<File>, String> {
         if name == ".git" {
             let git = self.path.join(name);

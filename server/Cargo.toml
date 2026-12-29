@@ -6,7 +6,7 @@ default-run = "baili-server"
 
 [features]
 desktop = ["dep:wry", "dep:tao", "dep:open", "dep:ico", "dep:windows", "dep:png"]
-team-desktop = ["desktop"]
+team-desktop = ["desktop", "windows/Win32_Security_Cryptography"]
 
 [[bin]]
 name = "baili-server"

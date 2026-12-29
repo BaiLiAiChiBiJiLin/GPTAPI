@@ -30,6 +30,12 @@ const REJECT: &str = "本机授权无效或已过期，请检查账号权限并�
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Step {
     Choose {},
+    #[cfg(feature = "team-desktop")]
+    PickSource {},
+    #[cfg(feature = "team-desktop")]
+    UseSource {
+        bookmark: String,
+    },
     Targets {
         browser: bool,
     },
@@ -64,6 +70,8 @@ impl Step {
     fn permissions(&self) -> Vec<&'static str> {
         match self {
             Self::Choose {} => vec!["files"],
+            #[cfg(feature = "team-desktop")]
+            Self::PickSource {} | Self::UseSource { .. } => vec!["files"],
             Self::Git { action } => action.permissions(),
             Self::Mcp { action } => action.permissions(),
             Self::Open { .. } => vec!["browser"],
@@ -88,6 +96,8 @@ impl Step {
     fn describe(&self, owner: isize, root: Option<&Path>) -> Result<String, String> {
         let result=match self{
             Self::Choose{}=>"选择要授权的项目目录".into(),
+            #[cfg(feature = "team-desktop")]
+            Self::PickSource{}|Self::UseSource{..}=>return Err(REJECT.into()),
             Self::Git{action}=>action.describe(root.ok_or("请先选择本机项目目录。")?)?,
             Self::Mcp{action}=>action.describe()?,
             Self::Targets{browser}=>format!("列出可操作的{}窗口标题。",if *browser{"内置浏览器、Edge 和 Chrome"}else{"桌面应用"}),
@@ -205,7 +215,17 @@ impl Payload {
         {
             return Err(REJECT.into());
         }
-        serde_json::from_str(&self.action).map_err(|_| "客户端不支持此操作，请更新后重试。".into())
+        let step =
+            serde_json::from_str(&self.action).map_err(|_| "客户端不支持此操作，请更新后重试。")?;
+        #[cfg(feature = "team-desktop")]
+        match &step {
+            Step::PickSource {} | Step::UseSource { .. } if self.mode.is_none() => {
+                return Err(REJECT.into());
+            }
+            Step::UseSource { bookmark } => project::sources::validate(bookmark)?,
+            _ => {}
+        }
+        Ok(step)
     }
     fn identity(&self, home: &str) -> String {
         let scope =
@@ -350,6 +370,21 @@ impl Actions {
             }
             return Ok(json!({"cleared":true}));
         }
+        let payload: Payload = serde_json::from_str(data).map_err(|_| REJECT)?;
+        let action = payload.validate()?;
+        // A draft may be dismissed or may target another task. Do not bind
+        // its scope or change the current approval session before activation.
+        #[cfg(feature = "team-desktop")]
+        if matches!(action, Step::PickSource {} | Step::UseSource { .. }) {
+            if slot.is_some() {
+                return Err("本机已有操作正在运行。".into());
+            }
+            std::thread::scope(|s| s.spawn(|| payload.redeem(home, &action)).join())
+                .map_err(|_| REJECT)??;
+            return project::sources::apply(&mut session, home, &payload, &action, current, || {
+                project::choose(owner)
+            });
+        }
         if let Some(job) = slot.as_ref() {
             if job.started.elapsed() < Duration::from_secs(660)
                 && matches!(job.result.try_recv(), Err(TryRecvError::Empty))
@@ -359,8 +394,6 @@ impl Actions {
             *slot = None;
             session.revoke();
         }
-        let payload: Payload = serde_json::from_str(data).map_err(|_| REJECT)?;
-        let action = payload.validate()?;
         session.bind(payload.identity(home), payload.mode);
         let root = session.directory().map(Path::to_owned);
         if matches!(action, Step::Choose {}) {
@@ -444,6 +477,8 @@ impl Actions {
                             &cancelled,
                         ),
                         Step::Choose {} => Err(REJECT.into()),
+                        #[cfg(feature = "team-desktop")]
+                        Step::PickSource {} | Step::UseSource { .. } => Err(REJECT.into()),
                     }
                 });
                 let _ = tx.send(result);

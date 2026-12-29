@@ -12,10 +12,10 @@
 
 2.1.0 起团队仓库公开经检查的源码与示例配置，正式版附 MSI 和校验文件。不要提交本地数据、生产配置或密钥。客户端匿名读取发布信息，需要仓库保持公开。上传前检查 MSI 内置站点地址可公开，核验安装包及同名校验文件。
 
-检查使用 [GitHub 最新正式发布接口](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)。仓库的最新正式 Release 使用三段版本号，如 `v2.1.0` 或 `2.1.0`。发布时需要同时上传 `GPT-API-2.1.0-x64.msi` 和 `GPT-API-2.1.0-x64.msi.sha256`，每个文件仅一份且已上传完成。程序按数字比较版本并忽略预发布版，拒绝重定向。收到更新提示后仍需核对发布者，并在手动安装前核实 SHA-256。
+检查使用 [GitHub 最新正式发布接口](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)。仓库的最新正式 Release 使用三段版本号，如 `v2.1.1` 或 `2.1.1`。发布时需要同时上传 `GPT-API-2.1.1-x64.msi` 和 `GPT-API-2.1.1-x64.msi.sha256`，每个文件仅一份且已上传完成。程序按数字比较版本并忽略预发布版，拒绝重定向。收到更新提示后仍需核对发布者，并在手动安装前核实 SHA-256。
 
 ```powershell
-$msi = '.\GPT-API-2.1.0-x64.msi'
+$msi = '.\GPT-API-2.1.1-x64.msi'
 $hash = ((Get-Content -LiteralPath "$msi.sha256" -Raw) -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash -ne $hash) {
     throw 'SHA-256 mismatch'
@@ -27,7 +27,7 @@ if ((Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash -ne $hash) {
 在项目根目录运行以下命令，版本号使用已发布的最新版本。脚本匿名核对 GitHub 上的发布类型、版本、文件名、大小和摘要。加上 `-Download` 会在 `output/release-check-<随机标识>/` 中下载两个文件并与本地发布物比对，不执行安装。
 
 ```powershell
-.\scripts\check-github-release.ps1 -Version 2.1.0 -Download
+.\scripts\check-github-release.ps1 -Version 2.1.1 -Download
 ```
 
 [2.0.2 修复版](https://github.com/BaiLiAiChiBiJiLin/GPTAPI/releases/tag/v2.0.2) 的 MSI SHA-256 为 `cf1e5eda5c329c044bafa3771c5ce628bbdd1e63be959de8f4492af31bbe8e11`。安装出现 2228 时请停止使用 2.0.0 和 2.0.1 的旧安装包。

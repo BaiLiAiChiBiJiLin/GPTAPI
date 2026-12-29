@@ -32,6 +32,7 @@ partial class Shell : Window {
             w.session=Parse(Json(new{models,user,instance_id="preview",mock=true}));
             w.BeginSession();w.RenderTest("workspace",1220,810);
             w.Palette(2);w.BuildWorkspace();w.RenderTest("dark",1400,880);
+            w.CheckProjectDialog();
             var schedule=w.SchedulePage(w.scheduleEpoch);
             schedule.Children.Add(w.ScheduleEditor(null,x=>{},w.scheduleEpoch));
             w.Content=schedule;w.RenderTest("schedule",900,655);w.scheduleRefresh=null;
@@ -62,9 +63,9 @@ partial class Shell : Window {
         app.Run();return result;
     }
     void RenderTest(string name,int width,int height){
-        var page=(FrameworkElement)Content;var size=new Size(width,height);
+        var page=(FrameworkElement)Content;var size=new Size(width,height);page.Width=width;page.Height=height;
         page.Measure(size);page.Arrange(new Rect(size));page.UpdateLayout();
-        var v=new DrawingVisual();using(var dc=v.RenderOpen()){dc.DrawRectangle(bg,null,new Rect(size));dc.DrawRectangle(new VisualBrush(page){ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect(size),Stretch=Stretch.Fill},null,new Rect(size));}
+        var v=new DrawingVisual();using(var dc=v.RenderOpen()){dc.DrawRectangle(bg,null,new Rect(size));dc.DrawRectangle(new VisualBrush(page){AutoLayoutContent=false,ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect(size),Stretch=Stretch.Fill},null,new Rect(size));}
         var bmp=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);bmp.Render(v);
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
         using(var dest=File.Create(Path.Combine(TestDir,name+".png")))png.Save(dest);

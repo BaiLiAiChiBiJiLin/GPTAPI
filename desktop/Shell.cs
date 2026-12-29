@@ -113,6 +113,7 @@ partial class Shell : Window {
         Closing+=(s,e)=>{if(working!=null&&!Confirm("有请求尚未结束。关闭后用量可能需要核对，确认关闭？")){e.Cancel=true;return;}if(working!=null)working.Cancel();SaveHistory();};
         Closed+=(s,e)=>{CloseMenu();StopSchedules();StopEngine();PersonalDisconnect();http.Dispose();};
         PreviewKeyDown+=(s,e)=>{
+            if(projectOverlay!=null||selectingWorkspace)return;
             if(Keyboard.Modifiers==(ModifierKeys.Control|ModifierKeys.Shift)&&e.Key==Key.U){e.Handled=true;ShowUpdates();}
             if(Keyboard.Modifiers==ModifierKeys.Control&&UserData!=null&&!B(UserData,"must_change")){
                 if(e.Key==Key.N&&working==null){e.Handled=true;NewThread();}
@@ -199,6 +200,7 @@ partial class Shell : Window {
         try{if(!PersonalMode)await Api("logout",new{});}catch{}finally{IsEnabled=true;LocalLogout("");}
     }
     void LocalLogout(string notice){
+        projectOverlay=null;
         generation++;
         if(working!=null)working.Cancel();
         CloseMenu();StopSchedules();SaveHistory();ResetWorkspace();StopEngine();PersonalDisconnect();http.Dispose();http=NewClient();
