@@ -1,0 +1,132 @@
+{
+  "version": "openai-2026-12-29-standard-v2",
+  "search_micros": 10000,
+  "models": [
+    {
+      "id": "gpt-6-luna", "label": "GPT-6 Luna", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["none", "low", "medium", "high", "xhigh", "max"],
+      "rates": { "input": 100, "cached": 10, "write": 125, "output": 500, "long": true }
+    },
+    {
+      "id": "gpt-6.2-sol", "label": "GPT-6.2 Sol", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["low", "medium", "high", "xhigh", "max"],
+      "rates": { "input": 2000, "cached": 100, "write": 2500, "output": 10000, "long": true }
+    },
+    {
+      "id": "gpt-6.3-astra", "label": "GPT-6.3 Astra", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["low", "medium", "high", "xhigh", "max"],
+      "rates": { "input": 8000, "cached": 400, "write": 10000, "output": 40000, "long": true }
+    },
+    {
+      "id": "gpt-5.4-mini", "label": "GPT-5.4 mini", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["none", "low", "medium", "high", "xhigh"],
+      "rates": { "input": 750, "cached": 75, "output": 4500 }
+    },
+    {
+      "id": "gpt-6.1-terra", "label": "GPT-6.1 Terra", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["none", "low", "medium", "high", "xhigh", "max"],
+      "rates": { "input": 1000, "cached": 50, "write": 1250, "output": 5000, "long": true }
+    },
+    {
+      "id": "gpt-6.1-sol", "label": "GPT-6.1 Sol", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["low", "medium", "high", "xhigh", "max"],
+      "rates": { "input": 2000, "cached": 100, "write": 2500, "output": 10000, "long": true }
+    },
+    {
+      "id": "gpt-6.2-astra", "label": "GPT-6.2 Astra", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["low", "medium", "high", "xhigh", "max"],
+      "rates": { "input": 8000, "cached": 400, "write": 10000, "output": 40000, "long": true }
+    },
+    {
+      "id": "gpt-6-sol", "label": "GPT-6 Sol", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["none", "low", "medium", "high", "xhigh", "max"],
+      "rates": { "input": 2000, "cached": 200, "write": 2500, "output": 10000, "long": true }
+    },
+    {
+      "id": "gpt-6-astra", "label": "GPT-6 Astra", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["low", "medium", "high", "xhigh", "max"],
+      "rates": { "input": 10000, "cached": 1000, "write": 12500, "output": 50000, "long": true }
+    },
+    {
+      "id": "gpt-5.6-luna", "label": "GPT-5.6 Luna", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["none", "low", "medium", "high", "xhigh", "max"],
+      "rates": { "input": 200, "cached": 20, "write": 250, "output": 1200, "long": true }
+    },
+    {
+      "id": "gpt-5.6-terra", "label": "GPT-5.6 Terra", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["none", "low", "medium", "high", "xhigh", "max"],
+      "rates": { "input": 2000, "cached": 200, "write": 2500, "output": 12000, "long": true }
+    },
+    {
+      "id": "gpt-5.6-sol", "label": "GPT-5.6 Sol", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["none", "low", "medium", "high", "xhigh", "max"],
+      "rates": { "input": 5000, "cached": 500, "write": 6250, "output": 30000, "long": true }
+    },
+    {
+      "id": "gpt-5.5", "label": "GPT-5.5", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["none", "low", "medium", "high", "xhigh"],
+      "rates": { "input": 5000, "cached": 500, "output": 30000, "long": true }
+    },
+    {
+      "id": "gpt-5.4", "label": "GPT-5.4", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["none", "low", "medium", "high", "xhigh"],
+      "rates": { "input": 2500, "cached": 250, "output": 15000, "long": true }
+    },
+    {
+      "id": "gpt-5.4-pro", "label": "GPT-5.4 Pro", "kind": "chat",
+      "vision": true, "files": true, "search": true,
+      "reasoning_efforts": ["medium", "high", "xhigh"],
+      "rates": { "input": 30000, "output": 180000, "long": true }
+    },
+    {
+      "id": "gpt-5.2", "label": "GPT-5.2", "kind": "chat",
+      "vision": true, "files": true, "search": false,
+      "reasoning_efforts": ["none", "low", "medium", "high", "xhigh"],
+      "rates": { "input": 1750, "cached": 175, "output": 14000 }
+    },
+    {
+      "id": "gpt-5.2-pro", "label": "GPT-5.2 Pro", "kind": "chat",
+      "vision": true, "files": true, "search": false,
+      "reasoning_efforts": ["medium", "high", "xhigh"],
+      "rates": { "input": 21000, "output": 168000 }
+    },
+    {
+      "id": "gpt-image-2.6-flare", "label": "GPT-Image-2.6 Flare", "kind": "image",
+      "vision": false, "files": false, "search": false,
+      "reasoning_efforts": [],
+      "rates": { "input": 5000, "cached": 1250, "image_input": 8000, "output": 30000 }
+    },
+    {
+      "id": "gpt-image-2.6-sunburst", "label": "GPT-Image-2.6 Sunburst", "kind": "image",
+      "vision": false, "files": false, "search": false,
+      "reasoning_efforts": [],
+      "rates": { "input": 5000, "cached": 1250, "image_input": 8000, "output": 30000 }
+    },
+    {
+      "id": "gpt-image-2.5-flare", "label": "GPT-Image-2.5 Flare", "kind": "image",
+      "vision": false, "files": false, "search": false,
+      "reasoning_efforts": [],
+      "rates": { "input": 5000, "cached": 1250, "image_input": 8000, "output": 30000 }
+    },
+    {
+      "id": "gpt-image-2.5-sunburst", "label": "GPT-Image-2.5 Sunburst", "kind": "image",
+      "vision": false, "files": false, "search": false,
+      "reasoning_efforts": [],
+      "rates": { "input": 5000, "cached": 1250, "image_input": 8000, "output": 30000 }
+    }
+  ]
+}

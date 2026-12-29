@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<style>
+:root{color-scheme:light dark;--ink:#17423d;--bg:#edfaf7;--field:#fff;--hover:#d3efea;--edge:#b5ddd6;--action:#00796d;--warn:#b12d4b}
+@media(prefers-color-scheme:dark){:root{--ink:#e4f8f4;--bg:#15232a;--field:#0c171d;--hover:#2e474c;--edge:#395961;--warn:#ff96ac}}
+*{box-sizing:border-box}
+body,form{display:flex;align-items:center;gap:5px}
+body{margin:0;padding:7px 10px;height:48px;overflow:hidden;color:var(--ink);background:var(--bg);font:14px 'Segoe UI','Microsoft YaHei UI',sans-serif;border-bottom:1px solid var(--edge)}
+input,button{font:inherit;color:inherit;height:32px}
+button{display:grid;place-items:center;cursor:pointer;border:0;background:transparent;border-radius:8px;padding:0 8px;white-space:nowrap}
+button:hover{background:var(--hover)}
+button:focus-visible,input:focus-visible{outline:2px solid #2ab6a6;outline-offset:1px}
+svg{width:17px;height:17px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none}
+form,input{flex:1;min-width:0}
+input{margin-left:4px;padding:0 13px;border-radius:18px;background:var(--field);border:1px solid var(--edge)}
+input[aria-invalid=true]{border-color:var(--warn);outline-color:var(--warn)}
+input[aria-invalid=true]::placeholder{color:var(--warn)}
+.go{color:white;background:var(--action);padding:0 15px}.go:hover{background:#00695e}
+</style>
+<body>
+<button aria-label="后退" title="后退" data-op="back"><svg viewBox="0 0 20 20"><path d="M9 4l-6 6 6 6M3 10h14"/></svg></button>
+<button aria-label="前进" title="前进" data-op="forward"><svg viewBox="0 0 20 20"><path d="M11 4l6 6-6 6M3 10h14"/></svg></button>
+<button aria-label="刷新" title="刷新" data-op="refresh"><svg viewBox="0 0 20 20"><path d="M17 8a7 7 0 1 0-.65 5M17 3v5h-5"/></svg></button>
+<form autocomplete="off">
+<input id="addr" type="text" placeholder="输入 HTTPS 网址" aria-label="当前网站或新的 HTTPS 网址" autocomplete="off" spellcheck="false" maxlength="8192">
+<button class="go">前往</button>
+</form>
+<script>
+const field = document.getElementById('addr')
+let current = ''
+function showAddress(origin) {
+  current = origin
+  field.value = origin
+  field.removeAttribute('aria-invalid')
+  field.placeholder = '输入 HTTPS 网址'
+  field.title = '为保护隐私，仅显示网站来源。按 Esc 恢复。'
+}
+function loading() {
+  showAddress('')
+  field.placeholder = '正在加载网页…'
+}
+function invalid() {
+  field.value = ''
+  field.setAttribute('aria-invalid','true')
+  field.placeholder = '请填写工作台以外的 HTTPS 网站'
+  field.title = '仅允许访问外部 HTTPS 网站，按 Esc 恢复。'
+}
+field.addEventListener('focus', () => field.select())
+field.addEventListener('keydown', event => {
+  if(event.key === 'Escape') { showAddress(current); field.blur() }
+})
+field.addEventListener('input', () => field.removeAttribute('aria-invalid'))
+document.querySelectorAll('[data-op]').forEach(button => {
+  button.onclick = event => { if(event.isTrusted) window.ipc.postMessage(button.dataset.op) }
+})
+document.querySelector('form').onsubmit = event => {
+  event.preventDefault()
+  if(!event.isTrusted) return
+  const value = field.value.trim()
+  field.value = ''
+  if(!value || (/^[a-z][a-z0-9+.-]*:\/\//i.test(value) && !/^https:\/\//i.test(value))) return invalid()
+  const destination = /^https:\/\//i.test(value) ? value : 'https://' + value
+  if(new TextEncoder().encode(destination).length > 8192) return invalid()
+  window.ipc.postMessage(destination)
+}
+window.ipc.postMessage('ready')
+</script>
+</body>
+</html>

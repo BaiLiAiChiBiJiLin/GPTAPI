@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "GPT-API · 浏览器助手",
+  "version": "1.1.0",
+  "minimum_chrome_version": "106",
+  "description": "连接你选定的标签页，在 GPT-API 工作台读取网页结构、定位和点击。支持核对后填写表单和选择文件。",
+  "icons": { "128": "icon.png" },
+  "permissions": ["activeTab", "scripting"],
+  "background": {"service_worker":"worker.mjs","type":"module"},
+  "host_permissions": ["https://203.0.113.10/*"],
+  "action": {
+    "default_title": "GPT-API 浏览器助手",
+    "default_icon": "icon.png",
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src https://203.0.113.10:8443; base-uri 'none'; form-action 'none'"
+  }
+}

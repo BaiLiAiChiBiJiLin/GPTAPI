@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light dark;
+  --accent: #006e65;
+  --soft: #e6f8f4;
+  --border: #d6e5e2;
+  --muted: #536a64;
+  --bg: #fafdfc;
+  --error: #a03530;
+  font: 14px/1.5 system-ui, "Microsoft YaHei", sans-serif;
+  color: #183831;
+  background: var(--bg);
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --accent: #66e2d1;
+    --soft: #143630;
+    --border: #354945;
+    --muted: #a8c3bd;
+    --bg: #12201e;
+    --error: #ffb0a8;
+    color: #ecf6f4;
+  }
+}
+* { box-sizing: border-box; }
+body { width: 372px; margin: 0; padding: 15px 16px 0; }
+header, label { display: flex; align-items: center; gap: 9px; }
+h1 { margin: 0; font-size: 17px; }
+small, footer p { font-size: 12px; color: var(--muted); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; border-radius: 10px; padding: 7px 11px; }
+button:disabled { opacity: .52; cursor: default; }
+button:not(:disabled):hover { filter: brightness(1.09); }
+#reload { margin-left: auto; color: var(--accent); background: var(--soft); }
+.site { position: sticky; top: 0; margin: 14px 0 10px; background: var(--soft); border-radius: 12px; padding: 10px 13px; }
+.site b { display: block; font-size: 15px; color: var(--accent); overflow-wrap: anywhere; }
+#account { font-size: 12px; overflow-wrap: anywhere; }
+#status { margin: 8px 0; font-size: 13px; overflow-wrap: anywhere; }
+#status[data-error=true] { color: var(--error); }
+main { display: grid; gap: 8px; }
+article { padding: 10px; min-width: 0; border: 1px solid var(--border); border-radius: 12px; }
+article:has(:checked) { border-color: var(--accent); }
+label { cursor: pointer; overflow-wrap: anywhere; }
+label small { margin-left: auto; white-space: nowrap; }
+input[type=checkbox] { flex: none; width: 16px; height: 16px; margin: 0; accent-color: #008e82; }
+article > :not(label) { width: 100%; margin-top: 9px; border: 1px solid var(--border); border-radius: 7px; padding: 8px; background: transparent; }
+input::file-selector-button { cursor: pointer; }
+footer { position: sticky; bottom: 0; margin: 8px -16px 0; padding: 9px 16px 14px; background: var(--bg); }
+footer p { margin: 0 0 10px; }
+#apply { width: 100%; padding: 11px; background: #007a70; color: #fff; font-weight: 600; }
+#link { width:100%; background:var(--soft); color:var(--accent); font-weight:600; }
+#link+p { color:var(--muted); font-size:12px; }

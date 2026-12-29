@@ -1,0 +1,15 @@
+target/
+node_modules/
+client/dist/
+release/
+.env
+.env.*
+!.env.example
+*.db*
+*.sqlite*
+*.log
+output/
+.playwright-cli/
+.playwright/
+*.local
+*.key

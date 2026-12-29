@@ -1,0 +1,50 @@
+# Apache 2.4, dedicated HTTPS virtual host only. Do not replace an existing
+# HTTP site. Ensure exactly one global listener for the chosen HTTPS port.
+# Uncomment ONE of these ONLY if that port has no existing Apache listener:
+# Listen 443 https
+# Listen 8443 https
+#
+# For https://192.0.2.10:8443, replace *:443 with *:8443, set ServerName to
+# 192.0.2.10:8443, check Host against '192.0.2.10:8443' and use a trusted
+# certificate whose subjectAltName contains the exact IP as an IP address.
+
+<VirtualHost *:443>
+    ServerName chat.example.com
+    SSLEngine On
+    SSLCertificateFile "/path/to/chat.example.com/fullchain.pem"
+    SSLCertificateKeyFile "/path/to/chat.example.com/privkey.pem"
+    SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1
+    Protocols http/1.1
+
+    TraceEnable Off
+    ErrorLog /dev/null
+    LogLevel crit
+    CustomLog /dev/null "%>s"
+
+    ProxyRequests Off
+    ProxyPassInherit Off
+    ProxyPreserveHost On
+    RequestHeader set X-Forwarded-Proto "https"
+    RequestHeader unset X-Forwarded-Host
+    RequestHeader unset Forwarded
+
+    # Keep streaming responses uncompressed and avoid proxy request spooling.
+    SetEnv no-gzip 1
+    SetEnv no-brotli 1
+    SetEnv proxy-sendchunked 1
+    <IfModule mod_cache.c>
+        CacheDisable "/"
+    </IfModule>
+    <Location "/">
+        Require expr "req('Host') == 'chat.example.com'"
+        LimitRequestBody 16777216
+    </Location>
+
+    # Optional after creating the first admin:
+    # <Location "/api/setup">
+    #     Require all denied
+    # </Location>
+
+    ProxyPass        "/" "http://127.0.0.1:9151/" connectiontimeout=5 timeout=420
+    ProxyPassReverse "/" "http://127.0.0.1:9151/"
+</VirtualHost>
